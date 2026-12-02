@@ -450,7 +450,7 @@
 
   var FEE_MIN = 0, FEE_MAX = 1250;
   var state = { tier: 'mid', snow: 0 };   /* snow: 0=未选，1-4=雪女说的名次 */
-  var SNOW_OUT = { 1: 2, 2: 3, 3: 0, 4: 0 };  /* 选项 → 出局队伍下标 */
+  var SNOW_OUT = { 1: 2, 2: 3, 3: 0, 4: 1 };  /* 选项 → 出局队伍下标：1→3队 2→4队 3→1队 4→2队 */
 
   function outIdx(){
     var v = SNOW_OUT[state.snow];
