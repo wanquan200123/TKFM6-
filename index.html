@@ -51,9 +51,9 @@
   }
 
   /* ---------- tier selector ---------- */
-  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .tiers{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
   .tiers button{
-    font:inherit;font-size:12px;padding:7px 0;border:1px solid #e0e5ea;background:#fff;
+    font:inherit;font-size:11.5px;padding:8px 0;border:1px solid #e0e5ea;background:#fff;
     border-radius:7px;cursor:pointer;color:#4d5866;transition:.15s;white-space:nowrap
   }
   .tiers button:hover:not(.on){background:#fafbfc;border-color:#c9d1d9;color:#151a1f}
@@ -73,10 +73,17 @@
   table.inp th:first-child{text-align:left}
   table.inp td{padding:3px 0;text-align:right}
   table.inp td:first-child{text-align:left;font-size:13px;font-weight:600}
-  table.inp th:nth-child(1),table.inp td:nth-child(1){width:44px}
-  table.inp th:nth-child(2),table.inp td:nth-child(2){width:82px}
-  table.inp th:nth-child(3),table.inp td:nth-child(3){width:66px}
-  table.inp th:nth-child(4),table.inp td:nth-child(4){width:90px}
+  table.inp th:nth-child(1),table.inp td:nth-child(1){width:98px}
+  table.inp th:nth-child(2),table.inp td:nth-child(2){width:60px}
+  table.inp th:nth-child(3),table.inp td:nth-child(3){width:64px}
+  table.inp th:nth-child(4),table.inp td:nth-child(4){width:86px}
+  td.tm{line-height:1.2}
+  td.tm .code{font-size:12.5px;font-weight:650;vertical-align:1px}
+  td.tm .tn{
+    display:block;font-size:10px;font-weight:400;color:#8a949f;margin-left:13px;margin-top:1px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em
+  }
+  table.data td.tm{white-space:nowrap}
   input[type=number]{
     width:100%;min-width:0;border:1px solid #dfe4e9;border-radius:7px;padding:6px 7px;
     font:inherit;font-size:13px;text-align:right;background:#fff;color:#151a1f;
@@ -89,9 +96,17 @@
   .d0{background:#c62828}.d1{background:#1f5fa8}.d2{background:#b45309}.d3{background:#0f7b55}
 
   /* ---------- fee ---------- */
-  .feerow{display:flex;align-items:center;gap:10px}
-  .feerow input{flex:0 0 130px}
+  .feerow{display:flex;align-items:center;gap:9px}
+  .feerow input{flex:0 0 118px}
   .feerow .unit{font-size:11px;color:#8a949f}
+  .feerow input:disabled{background:#f6f7f9;color:#5b6672;border-color:#e4e8ec;cursor:not-allowed}
+  .lockbtn{
+    margin-left:auto;font:inherit;font-size:11px;padding:6px 11px;border-radius:6px;cursor:pointer;
+    border:1px solid #e0e5ea;background:#fff;color:#4d5866;transition:.15s;white-space:nowrap
+  }
+  .lockbtn:hover{border-color:#b9c2cc;color:#151a1f;background:#fafbfc}
+  .lockbtn.on{background:#fdf7f7;border-color:#e0b4b4;color:#a52a2a;font-weight:600}
+  .lockbtn.on::before{content:"●";font-size:7px;margin-right:4px;vertical-align:1px}
 
   /* ---------- validation box ---------- */
   .vbox{margin-top:10px;border-top:1px solid #f0f3f6;padding-top:8px}
@@ -196,6 +211,36 @@
   .p-info{background:#eef2f8;color:#3a5a86}
   .p-mute{background:#f1f3f6;color:#6b7683}
 
+  /* ---------- 方案卡片 ---------- */
+  .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  @media(max-width:860px){.plans{grid-template-columns:1fr}}
+  .plan{
+    border:1px solid #e6eaee;border-radius:10px;padding:11px 13px 12px;background:#fff;
+    transition:border-color .15s,box-shadow .15s
+  }
+  .plan:hover{border-color:#d6dde4;box-shadow:0 2px 6px rgba(16,24,40,.05)}
+  .plan.cur{background:#fdf8f8;border-color:#eccfcf}
+  .plan .ph{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .plan .pn{
+    font-size:12px;font-weight:650;color:#151a1f;flex:1;min-width:0;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+  }
+  .plan .pcur{
+    flex:0 0 auto;font-size:9.5px;font-weight:650;color:#a52a2a;background:#fbeceb;
+    border-radius:4px;padding:2px 6px;letter-spacing:.02em
+  }
+  .plan .pd{
+    font-size:10.5px;color:#6b7683;line-height:1.5;margin-bottom:10px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  .plan .pm{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+  .plan .pv{font-size:21px;font-weight:650;letter-spacing:-.025em;line-height:1.12;font-variant-numeric:tabular-nums}
+  .plan .pl{font-size:9.5px;color:#8a949f;margin-top:2px;letter-spacing:.01em}
+  .plan .pbar{height:5px;border-radius:3px;background:#eef1f4;overflow:hidden;margin:10px 0 7px}
+  .plan .pbar i{display:block;height:100%;border-radius:3px;transition:width .3s ease}
+  .plan .pf{font-size:10px;color:#6b7683;line-height:1.65;font-variant-numeric:tabular-nums}
+  .plan .pf .rg{color:#9aa4af}
+
   .settlestat{
     display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px
   }
@@ -269,19 +314,20 @@
       <div class="card">
         <h3><span class="n">0</span>场次级别</h3>
         <div class="tiers" id="tiers">
-          <button data-tier="mid" class="on">中等场</button>
-          <button data-tier="high">高等场</button>
-          <button data-tier="top">最高场</button>
+          <button data-tier="fass">法斯帝国赛道</button>
+          <button data-tier="mid" class="on">烈日过赛道</button>
+          <button data-tier="high">矮人国赛道</button>
+          <button data-tier="top">精灵国赛道</button>
         </div>
         <div class="tierline" id="tierline"></div>
         <div class="paused">局内追注模块已暂停，不参与任何计算。</div>
       </div>
 
       <div class="card">
-        <h3><span class="n">1</span>局外：赔率 / 胜率 / 投注额</h3>
+        <h3><span class="n">1</span>局外：胜率 / 赔率 / 投注额</h3>
         <table class="inp">
           <thead>
-            <tr><th>队伍</th><th>局外赔率</th><th>胜率%</th><th>投注额</th></tr>
+            <tr><th>队伍</th><th>胜率%</th><th>局外赔率</th><th>投注额</th></tr>
           </thead>
           <tbody id="inpBody"></tbody>
         </table>
@@ -295,12 +341,13 @@
       </div>
 
       <div class="card">
-        <h3><span class="n">2</span>抽水 / 手续费 <span class="tagm">0–2,000</span></h3>
+        <h3><span class="n">2</span>情报费 <span class="tagm">0–2,000</span></h3>
         <div class="feerow">
           <input id="fee" type="number" step="1" min="0" max="2000" inputmode="numeric" value="0">
-          <span class="unit">元 / 场（固定金额）</span>
+          <span class="unit">元 / 场</span>
+          <button class="lockbtn" id="feeLock" type="button" title="记住这个金额，下次打开自动填入">锁定</button>
         </div>
-        <div class="hint">直接从净盈亏里扣除，不是按比例。若平台按流水比例抽水，请把本场预计金额折算成固定数填入。超 2,000 或负数会判为无效。</div>
+        <div class="hint">固定金额，直接计入总成本，不是按比例。锁定后本场金额会保存在本机，下次打开自动填入并禁止误改。</div>
       </div>
 
       <div class="card">
@@ -319,7 +366,7 @@
   </div>
 
   <footer class="ft">
-    <p><b>三条硬规则</b>：① 局外结算只看赔率、注额与抽水；② 四支全不亏才算稳赢；③ 做不到稳赢时，按胜率比较盈利概率与期望，期望为负就下一把再来。</p>
+    <p><b>三条硬规则</b>：① 局外结算只看赔率、注额与情报费；② 四支全不亏才算稳赢；③ 做不到稳赢时，按胜率比较盈利概率与期望，期望为负就下一把再来。</p>
     <p>本工具仅做数学计算，不构成投注建议。赔率按「含本金小数赔率」处理；实际执行需考虑限额、赔率跳变、注单取消与取整。请遵守所在地法律法规。</p>
   </footer>
 </div>
@@ -329,14 +376,21 @@
   'use strict';
 
   var TIERS = {
-    mid:  { name: '中等场', min: 750,  max: 3000 },
-    high: { name: '高等场', min: 2500, max: 10000 },
-    top:  { name: '最高场', min: 7500, max: 30000 }
+    fass: { name: '法斯帝国赛道', min: 250,  max: 1000 },
+    mid:  { name: '烈日过赛道',   min: 750,  max: 3000 },
+    high: { name: '矮人国赛道',   min: 2500, max: 10000 },
+    top:  { name: '精灵国赛道',   min: 7500, max: 30000 }
   };
 
   var FEE_MIN = 0, FEE_MAX = 2000;
   var state = { tier: 'mid' };
   var TEAMS = ['A', 'B', 'C', 'D'];
+  var TEAM_TITLE = {
+    A: '余是第一名队',
+    B: '一起来赏雪队',
+    C: '圣诞快乐队',
+    D: '想要休假队'
+  };
 
   function $(id){ return document.getElementById(id); }
 
@@ -389,9 +443,10 @@
     var g = GI();
     $('inpBody').innerHTML = TEAMS.map(function(name, i){
       return '<tr>' +
-        '<td><span class="dot d' + i + '"></span>' + name + '</td>' +
+        '<td class="tm"><span class="dot d' + i + '"></span><span class="code">' + name + '</span>' +
+          '<span class="tn">' + TEAM_TITLE[name] + '</span></td>' +
+        '<td><input id="prob' + i + '" type="number" step="0.1" min="0" max="100" inputmode="decimal" value="25"></td>' +
         '<td><input id="odds' + i + '" type="number" step="0.1" min="1.01" inputmode="decimal" value="2.5"></td>' +
-        '<td><input id="prob' + i + '" type="number" step="1" min="0" max="100" inputmode="decimal" value="25"></td>' +
         '<td><input id="stake' + i + '" type="number" step="1" min="0" max="' + g.max + '" inputmode="numeric" value="' + g.min + '"></td>' +
       '</tr>';
     }).join('');
@@ -411,6 +466,7 @@
       var x = sv === '' ? 0 : parseFloat(sv);
       return {
         name: name,
+        title: TEAM_TITLE[name] || name,
         i: i,
         o: isFinite(o) ? o : NaN,
         p: p,
@@ -424,6 +480,40 @@
     if(v === '') return 0;
     var f = parseFloat(v);
     return isFinite(f) ? f : NaN;
+  }
+
+  /* 情报费锁定：把金额存本机，下次打开自动填入并禁止误改 */
+  var FEE_KEY = 'bet_tool_fee';
+
+  function applyFeeLock(on){
+    var inp = $('fee'), btn = $('feeLock');
+    if(!inp || !btn) return;
+    inp.disabled = on;
+    btn.classList.toggle('on', on);
+    btn.textContent = on ? '已锁定' : '锁定';
+  }
+
+  function toggleFeeLock(){
+    var on = !$('fee').disabled;
+    try{
+      if(on){
+        localStorage.setItem(FEE_KEY, $('fee').value);
+        localStorage.setItem(FEE_KEY + '_lock', '1');
+      } else {
+        localStorage.removeItem(FEE_KEY + '_lock');
+      }
+    }catch(e){}
+    applyFeeLock(on);
+    render();
+  }
+
+  function restoreFee(){
+    try{
+      if(localStorage.getItem(FEE_KEY + '_lock') !== '1') return;
+      var v = localStorage.getItem(FEE_KEY);
+      if(v !== null && v !== '') $('fee').value = v;
+      applyFeeLock(true);
+    }catch(e){}
   }
 
   function equalStakes(odds, targetC, g){
@@ -575,7 +665,7 @@
   /* 胜率–期望散点：横轴盈利概率，纵轴每轮期望，虚线为 0 */
   function evScatter(pts){
     if(!pts.length) return '';
-    var W = 680, H = 196, L = 46, R = 14, TP = 16, B = 30;
+    var W = 680, H = pts.length <= 2 ? 188 : 244, L = 48, R = 14, TP = 18, B = 32;
     var ps = pts.map(function(p){ return p.Pwin * 100; });
     var es = pts.map(function(p){ return p.EV; });
     var x0 = Math.min.apply(null, ps), x1 = Math.max.apply(null, ps);
@@ -592,6 +682,8 @@
 
     var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
     s += '<rect x="' + L + '" y="' + TP + '" width="' + (W - L - R) + '" height="' + (H - TP - B) + '" fill="#fcfdfe" stroke="#eef1f4" rx="4"/>';
+    s += '<line x1="' + L + '" y1="' + Y(yAbs / 2).toFixed(1) + '" x2="' + (W - R) + '" y2="' + Y(yAbs / 2).toFixed(1) + '" stroke="#eef1f4"/>';
+    s += '<line x1="' + L + '" y1="' + Y(-yAbs / 2).toFixed(1) + '" x2="' + (W - R) + '" y2="' + Y(-yAbs / 2).toFixed(1) + '" stroke="#eef1f4"/>';
     s += '<line x1="' + L + '" y1="' + zy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + zy.toFixed(1) + '" stroke="#c2cad3" stroke-dasharray="4 4"/>';
     s += '<text x="' + (L - 7) + '" y="' + (zy + 3.4).toFixed(1) + '" text-anchor="end" font-size="9.5" fill="#8a949f">0</text>';
     s += '<text x="' + (L - 7) + '" y="' + (TP + 4) + '" text-anchor="end" font-size="9" fill="#a8b0ba">+' + fmt(yAbs, 0) + '</text>';
@@ -603,14 +695,14 @@
     pts.forEach(function(p, i){
       var cx = X(p.Pwin * 100).toFixed(1), cy = Y(p.EV).toFixed(1);
       var fill = p.EV >= 0 ? '#c62828' : '#0f7b55';
-      s += '<circle cx="' + cx + '" cy="' + cy + '" r="9.5" fill="' + fill + '" opacity="0.95"/>';
-      s += '<text x="' + cx + '" y="' + (parseFloat(cy) + 3.4).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">' + (i + 1) + '</text>';
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="10.5" fill="' + fill + '" opacity="0.95"/>';
+      s += '<text x="' + cx + '" y="' + (parseFloat(cy) + 3.6).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">' + (i + 1) + '</text>';
     });
     s += '</svg>';
     return s;
   }
 
-  /* S<1 时的等额覆盖方案（已扣抽水后仍有保底才算数） */
+  /* S<1 时的等额覆盖方案（已扣情报费后仍有保底才算数） */
   function coveragePlan(teams, fee){
     var g = GI();
     var S = teams.reduce(function(a, t){ return a + 1 / t.o; }, 0);
@@ -629,7 +721,7 @@
   }
 
   /* 在 0、8 档等距注额、以及各队的「盈亏翻转点」中搜索
-     翻转点 = (其余三支合计 + 抽水) ÷ (赔率 − 1)，让搜索能落在临界值上 */
+     翻转点 = (其余三支合计 + 情报费) ÷ (赔率 − 1)，让搜索能落在临界值上 */
   function searchPlans(teams, fee){
     var g = GI();
     var lists = teams.map(function(t){
@@ -675,7 +767,7 @@
     $('chips').innerHTML =
       '<span>每队 <b>0 或 ' + fmt(g.min, 0) + '–' + fmt(g.max, 0) + '</b></span>' +
       '<span>场外合计 <b>不设限</b></span>' +
-      '<span>抽水 <b>0–2,000</b></span>' +
+      '<span>情报费 <b>0–2,000</b></span>' +
       '<span>局外赔率 <b>2.5–10</b></span>';
 
     $('tierline').innerHTML =
@@ -708,7 +800,7 @@
     box.innerHTML =
       row(!anyBad && c.teamOk, '每队 0 或 ' + fmt(g.min, 0) + '–' + fmt(g.max, 0), anyBad ? '有未填' : fmt(sMin, 0) + ' – ' + fmt(sMax, 0)) +
       row(null, '场外合计（不设限）', '¥' + fmt(c.C, 0)) +
-      row(c.feeOk, '抽水 0–2,000', '¥' + fmt(c.fee, 0)) +
+      row(c.feeOk, '情报费 0–2,000', '¥' + fmt(c.fee, 0)) +
       row(c.betCount > 0, '至少投注 1 支', c.betCount + ' / 4 支');
   }
 
@@ -799,13 +891,13 @@
       }).map(function(t){ return t.name + ' ' + (isNum(t.x) ? fmt(t.x, 0) : '未填'); }).join('、');
       var detail = [];
       if(badTxt) detail.push('投注额不合法：<b>' + badTxt + '</b>');
-      if(!c.feeOk) detail.push('抽水 ¥' + fmt(fee, 0) + ' 不在 0–2,000');
+      if(!c.feeOk) detail.push('情报费 ¥' + fmt(fee, 0) + ' 不在 0–2,000');
       H.push(
         '<div class="verdict wait">' +
           '<span class="tag">金额不合规 · 不结算</span>' +
           '<h2>先修正金额</h2>' +
           '<p>' + detail.join('；') + '。本场（' + g.name + '）单队只能填 0（不投）或 ' +
-          fmt(g.min, 0) + '–' + fmt(g.max, 0) + '，抽水 0–2,000。场外合计不设限。金额不合规时，四支盈亏没有可比性。</p>' +
+          fmt(g.min, 0) + '–' + fmt(g.max, 0) + '，情报费 0–2,000。场外合计不设限。金额不合规时，四支盈亏没有可比性。</p>' +
         '</div>'
       );
     } else if(mode === 'win'){
@@ -813,10 +905,10 @@
         '<div class="verdict win">' +
           '<span class="tag">局外结算 · 全覆盖</span>' +
           '<h2>可以下注</h2>' +
-          '<p>场外合计 <b>¥' + fmt(C, 2) + '</b>，抽水 <b>¥' + fmt(fee, 2) + '</b>，总成本 <b>¥' + fmt(T, 2) + '</b>。' +
-          '四支中奖返还最低 <b>¥' + fmt(payouts[c.minIdx], 2) + '</b>，扣除本金与抽水后最低仍为 ' +
+          '<p>场外合计 <b>¥' + fmt(C, 2) + '</b>，情报费 <b>¥' + fmt(fee, 2) + '</b>，总成本 <b>¥' + fmt(T, 2) + '</b>。' +
+          '四支中奖返还最低 <b>¥' + fmt(payouts[c.minIdx], 2) + '</b>，扣除本金与情报费后最低仍为 ' +
           '<b class="hi">' + sgn(c.minProfit, 2) + '（' + spct(c.rate) + '）</b>。</p>' +
-          '<p>四种结果全部不亏，这是唯一值得下注的状态。该结论只看赔率、注额与抽水。' +
+          '<p>四种结果全部不亏，这是唯一值得下注的状态。该结论只看赔率、注额与情报费。' +
           (c.pAll ? '按你填的胜率：盈利概率 <b>100%</b>，期望 <b>' + sgn(c.EV, 0) + '</b>。' : '') + '</p>' +
           '<span class="indep">独立结算：4 / 4 支不亏，最低 ' + sgn(c.minProfit, 2) + '</span>' +
         '</div>'
@@ -826,10 +918,10 @@
         '<div class="verdict loss">' +
           '<span class="tag">局外结算 · 全亏</span>' +
           '<h2>下一把再来</h2>' +
-          '<p>场外合计 <b>¥' + fmt(C, 2) + '</b>，抽水 <b>¥' + fmt(fee, 2) + '</b>，总成本 <b>¥' + fmt(T, 2) + '</b>。' +
+          '<p>场外合计 <b>¥' + fmt(C, 2) + '</b>，情报费 <b>¥' + fmt(fee, 2) + '</b>，总成本 <b>¥' + fmt(T, 2) + '</b>。' +
           '四支返还最高只有 <b>¥' + fmt(payouts[c.maxIdx], 2) + '</b>（' + teams[c.maxIdx].name + ' 队），' +
           '最好结果仍为 <b class="hi">' + sgn(c.maxProfit, 2) + '</b>。</p>' +
-          '<p>没有任何一支能覆盖本金加抽水。这一把投进去就是亏，直接等下一场。' +
+          '<p>没有任何一支能覆盖本金加情报费。这一把投进去就是亏，直接等下一场。' +
           (c.pAll ? '盈利概率 <b>0%</b>，期望 <b>' + sgn(c.EV, 0) + '</b>。' : '') + '</p>' +
         '</div>'
       );
@@ -863,7 +955,7 @@
         '<div class="verdict part">' +
           '<span class="tag">局外结算 · 部分覆盖</span>' +
           '<h2>' + vTitle + '</h2>' +
-          '<p>场外合计 <b>¥' + fmt(C, 2) + '</b>，抽水 <b>¥' + fmt(fee, 2) + '</b>，总成本 <b>¥' + fmt(T, 2) + '</b>。' +
+          '<p>场外合计 <b>¥' + fmt(C, 2) + '</b>，情报费 <b>¥' + fmt(fee, 2) + '</b>，总成本 <b>¥' + fmt(T, 2) + '</b>。' +
           '盈利分支：<b>' + winTxt + '</b>；亏损分支：<b class="hi">' + loseTxt + '</b>。</p>' +
           '<p>四支净盈亏区间 <b>[' + sgn(c.minProfit, 2) + ', ' + sgn(c.maxProfit, 2) + ']</b>。' +
           (c.pAll ? '只要还有一个分支亏损，就不是稳赢。' : '填全四队胜率后，可计算盈利概率与期望收益。') + '</p>' +
@@ -877,7 +969,7 @@
     var tied = Math.abs(c.maxProfit - c.minProfit) < 0.005;
     H.push('<div class="kpis">' +
       kpi('场外合计', '¥' + fmt(C, 0), '已投 ' + c.betCount + ' / 4 支') +
-      kpi('总成本', '¥' + fmt(T, 0), '含抽水 ¥' + fmt(fee, 0)) +
+      kpi('总成本', '¥' + fmt(T, 0), '含情报费 ¥' + fmt(fee, 0)) +
       kpi('收益区间', sgn(c.minProfit, 0) + ' ~ ' + sgn(c.maxProfit, 0), '最低 / 最高', 'sm') +
       kpi('盈利概率', c.pAll ? pct(c.Pwin, 1) : '需胜率', c.pAll ? '亏损概率 ' + pct(c.Plose, 1) : '填全四队胜率') +
       kpi('期望收益', c.pAll ? sgn(c.EV, 0) : '需胜率', c.pAll ? '期望收益率 ' + spct(C > 0 ? c.EV / C : NaN) : '—',
@@ -889,8 +981,9 @@
       var rows = teams.map(function(t, i){
         var noBet = !isNum(t.x) || t.x <= 0;
         return '<tr class="' + (!tied && profits[i] === c.minProfit ? 'hi-row' : '') + '">' +
-          '<td><span class="dot d' + i + '"></span>' + t.name +
-            (noBet ? '<span class="pill p-mute">未投</span>' : '') + '</td>' +
+          '<td class="tm"><span class="dot d' + i + '"></span><span class="code">' + t.name + '</span>' +
+            (noBet ? '<span class="pill p-mute">未投</span>' : '') +
+            '<span class="tn">' + t.title + '</span></td>' +
           '<td>' + fmt(t.o, 2) + '</td>' +
           '<td>' + (noBet ? '0.00' : fmt(t.x, 2)) + '</td>' +
           '<td>' + fmt(payouts[i], 2) + '</td>' +
@@ -901,11 +994,11 @@
 
       H.push(
         '<div class="card">' +
-          '<h3><span class="n">' + cn() + '</span>局外结算 <span class="tagm">已扣抽水 · 单位：元</span></h3>' +
+          '<h3><span class="n">' + cn() + '</span>局外结算 <span class="tagm">已扣情报费 · 单位：元</span></h3>' +
           '<table class="data">' +
             '<thead><tr><th>队伍</th><th>局外赔率</th><th>投注额</th><th>中奖返还</th><th>净盈亏</th><th>占合计</th></tr></thead>' +
             '<tbody>' + rows +
-              '<tr class="fee"><td>抽水</td><td>—</td><td>—</td><td>—</td><td class="neg">' + (fee > 0 ? '−' + fmt(fee, 2) : '0.00') + '</td><td>—</td></tr>' +
+              '<tr class="fee"><td>情报费</td><td>—</td><td>—</td><td>—</td><td class="neg">' + (fee > 0 ? '−' + fmt(fee, 2) : '0.00') + '</td><td>—</td></tr>' +
               '<tr class="sum"><td>合计</td><td>—</td><td>' + fmt(C, 2) + '</td><td>—</td><td>' +
                 '<span class="' + (c.minProfit >= 0 ? 'pos' : 'neg') + '">' + sgn(c.minProfit, 0) + ' ~ ' + sgn(c.maxProfit, 0) + '</span>' +
               '</td><td>100.0%</td></tr>' +
@@ -917,7 +1010,7 @@
             '<div><div class="k">保底收益率</div><div class="v ' + (c.rate >= 0 ? 'pos' : 'neg') + '">' + spct(c.rate) + '</div></div>' +
             '<div><div class="k">期望净盈亏</div><div class="v ' + (c.EV >= 0 ? 'pos' : 'neg') + '">' + (c.pAll ? sgn(c.EV, 2) : '需胜率') + '</div></div>' +
           '</div>' +
-          '<div class="hint">「净盈亏」= 中奖返还 − 场外合计 − 抽水。抽水只在合计里扣一次，不按队伍分摊。' +
+          '<div class="hint">「净盈亏」= 中奖返还 − 场外合计 − 情报费。情报费只在合计里扣一次，不按队伍分摊。' +
           (c.pAll ? '「期望净盈亏」= Σ(胜率 × 返还) − 总成本，只作为参考，不改变稳赢判定。' : '') +
           '</div>' +
         '</div>'
@@ -939,7 +1032,9 @@
         var cov = coveragePlan(teams, fee);
         var found = searchPlans(teams, fee);
         var cand = [];
-        if(cov) cand.push({ name: '稳赢方案', plan: cov });
+        var covBetter = cov && found.bestPPos && found.bestPPos.Pwin >= 1 - 1e-9 &&
+          found.bestPPos.EV > cov.EV + 1e-9;
+        if(cov && !covBetter) cand.push({ name: '稳赢方案', plan: cov });
         if(found.bestEV) cand.push({ name: '期望最大', plan: found.bestEV });
         if(found.bestPPos) cand.push({ name: '正期望·高胜率', plan: found.bestPPos });
         if(found.bestP) cand.push({ name: '胜率最高', plan: found.bestP });
@@ -955,37 +1050,42 @@
           return true;
         });
 
-        function recRow(label, xs, isCur){
+        function planCard(label, xs, isCur){
           var m = planMetrics(teams, xs, fee);
-          var reqCell;
-          if(isNum(m.pReq)){
-            var okReq = m.margin >= 0;
-            reqCell = '<td class="' + (okReq ? 'pos' : 'neg') + '">' + pct(m.pReq, 1) +
-              '<span class="sub">' + (okReq ? '余量 +' : '缺口 ') + pct(Math.abs(m.margin), 1).replace('%','') + 'pp' + '</span></td>';
-          } else {
-            reqCell = '<td>—</td>';
-          }
-          return '<tr class="' + (isCur ? 'hi-row' : '') + '">' +
-            '<td>' + label + '</td>' +
-            '<td class="pt">' + betTxt(xs) + '</td>' +
-            '<td>' + sgn(m.min, 0) + ' ~ ' + sgn(m.max, 0) + '</td>' +
-            '<td>' + pct(m.Pwin, 1) + '</td>' +
-            reqCell +
-            '<td class="' + (m.EV >= 0 ? 'pos' : 'neg') + '">' + sgn(m.EV, 0) + '</td>' +
-            '<td>' + (isCur ? '—' : '<button class="mini" data-load="' + xs.join(',') + '">载入</button>') + '</td>' +
-          '</tr>';
+          var evPos2 = m.EV >= 0;
+          var barW = clamp(m.Pwin * 100, 0, 100);
+          var barColor = evPos2 ? '#c62828' : '#0f7b55';
+          var reqTxt = isNum(m.pReq)
+            ? '保本 <b>' + pct(m.pReq, 1) + '</b>　<span class="' + (m.margin >= 0 ? 'pos' : 'neg') + '">' +
+              (m.margin >= 0 ? '余量 +' : '缺口 ') + pct(Math.abs(m.margin), 1).replace('%', '') + 'pp</span>'
+            : '保本 —';
+
+          return '<div class="plan' + (isCur ? ' cur' : '') + '">' +
+            '<div class="ph">' +
+              '<span class="pn">' + label + '</span>' +
+              (isCur ? '<span class="pcur">当前</span>'
+                     : '<button class="mini" data-load="' + xs.join(',') + '">载入</button>') +
+            '</div>' +
+            '<div class="pd">' + betTxt(xs) + '</div>' +
+            '<div class="pm">' +
+              '<div><div class="pv">' + pct(m.Pwin, 1) + '</div><div class="pl">盈利概率</div></div>' +
+              '<div><div class="pv ' + (evPos2 ? 'pos' : 'neg') + '">' + sgn(m.EV, 0) + '</div>' +
+                '<div class="pl">每轮期望</div></div>' +
+            '</div>' +
+            '<div class="pbar"><i style="width:' + barW.toFixed(1) + '%;background:' + barColor + '"></i></div>' +
+            '<div class="pf">' + reqTxt + '</div>' +
+            '<div class="pf rg">区间 ' + sgn(m.min, 0) + ' ~ ' + sgn(m.max, 0) +
+              '　·　收益率 ' + spct(m.C > 0 ? m.EV / m.C : NaN) + '</div>' +
+          '</div>';
         }
 
-        var rowsRec = recRow('当前方案' + (curTags.length ? ' · ' + curTags.join(' / ') : ''), curXs, true);
-        cand.forEach(function(r){ rowsRec += recRow(r.name, r.plan.xs, false); });
+        var cardsRec = planCard('当前方案' + (curTags.length ? ' · ' + curTags.join(' / ') : ''), curXs, true);
+        cand.forEach(function(r){ cardsRec += planCard(r.name, r.plan.xs, false); });
 
         H.push(
           '<div class="card">' +
             '<h3><span class="n">' + cn() + '</span>收益测算与推荐方案 <span class="tagm">按你填的胜率归一化</span></h3>' +
-            '<div class="tscroll"><table class="data rec">' +
-              '<thead><tr><th>方案</th><th class="pt">投注分布</th><th>收益区间</th><th>盈利概率</th><th>保本胜率</th><th>每轮期望</th><th></th></tr></thead>' +
-              '<tbody>' + rowsRec + '</tbody>' +
-            '</table></div>' +
+            '<div class="plans">' + cardsRec + '</div>' +
             '<div class="hint">「保本胜率」= 总成本 ÷ 盈利分支的条件加权返还，是这套注额<b>不亏不赚所需的胜率</b>；' +
               '实际胜率高于它才叫正期望。低于它 = 这一把赢了，长期还是亏。' +
               '「每轮期望」是单场平均值，不是这一场的盈亏。' +
@@ -1008,7 +1108,7 @@
             var dp = (r.plan.Pwin - curM.Pwin) * 100;
             if(dp <= 1e-9) return;                /* 加了反而降胜率，不算「买胜率」 */
             marg.push({
-              name: t.name, x: r.x, xs: r.plan.xs, dp: dp,
+              name: t.name, x: r.x, xs: r.plan.xs, dp: dp, pwin: r.plan.Pwin,
               ev: r.plan.EV, de: r.plan.EV - curM.EV,
               per: (r.plan.EV - curM.EV) / dp
             });
@@ -1020,6 +1120,9 @@
         cand.forEach(function(r){
           var mm = planMetrics(teams, r.plan.xs, fee);
           chPts.push({ label: r.name, Pwin: mm.Pwin, EV: mm.EV });
+        });
+        marg.forEach(function(m){
+          chPts.push({ label: '加 ' + m.name, Pwin: m.pwin, EV: m.ev });
         });
         var seenP = {}, dedup = [];
         chPts.forEach(function(pt){
@@ -1134,7 +1237,7 @@
         '<h3><span class="n">' + cn() + '</span>判定条件</h3>' +
         '<div class="chk">' +
           chkRow(c.teamOk, '每队 0 或 ' + fmt(g.min, 0) + '–' + fmt(g.max, 0), fmt(Math.min.apply(null, teams.map(function(t){ return t.x; })), 0) + ' – ' + fmt(Math.max.apply(null, teams.map(function(t){ return t.x; })), 0)) +
-          chkRow(c.feeOk, '抽水 0–2,000', '¥' + fmt(fee, 2)) +
+          chkRow(c.feeOk, '情报费 0–2,000', '¥' + fmt(fee, 2)) +
           chkRow(c.betCount > 0, '至少投注 1 支', c.betCount + ' / 4') +
           chkRow(c.maxProfit >= 0, '至少 1 支不亏', c.winCount + ' 支盈利 / ' + c.loseCount + ' 支亏损') +
           chkRow(covered, '四支全部不亏（下注标准）', c.loseCount === 0 ? '是' : c.loseCount + ' 支亏损') +
@@ -1147,7 +1250,7 @@
     var lines = [];
     lines.push('场次：' + g.name + '（单队 ' + fmt(g.min, 0) + '–' + fmt(g.max, 0) + '）');
     lines.push('场外合计 C = ' + teams.map(function(t){ return fmt(t.x, 0); }).join(' + ') + ' = ' + fmt(C, 2));
-    lines.push('抽水 F = ' + fmt(fee, 2));
+    lines.push('情报费 F = ' + fmt(fee, 2));
     lines.push('总成本 T = C + F = ' + fmt(C, 2) + ' + ' + fmt(fee, 2) + ' = ' + fmt(T, 2));
     lines.push('');
     lines.push('各支返还 K_i = o_i × x_i：');
@@ -1179,18 +1282,18 @@
     var risk = [];
     if(mode === 'win'){
       risk.push(['ok', '结果风险', '四支全部不亏，最低 ' + sgn(c.minProfit, 2) + '，结果维度无亏损分支。']);
-      risk.push(['ok', '抽水已计入', '每支净盈亏都已扣除 ¥' + fmt(fee, 2) + '；抽水提高会直接压低保底。']);
+      risk.push(['ok', '情报费已计入', '每支净盈亏都已扣除 ¥' + fmt(fee, 2) + '；情报费提高会直接压低保底。']);
       risk.push(['warn', '成交风险', '必须四笔全部成交。任一笔被拒或赔率跳变，覆盖失效，剩余头寸变为裸露敞口。']);
       risk.push(['info', '金额约束', '每队 0 或 ' + fmt(g.min, 0) + '–' + fmt(g.max, 0) + '；场外合计 ¥' + fmt(C, 0) + '（不设限）。']);
     } else if(mode === 'part'){
       risk.push(['bad', '结论', '存在 ' + c.loseCount + ' 个亏损分支，最坏 ' + sgn(c.minProfit, 2) + '。这不是稳赢，按规则下一把再来。']);
-      risk.push(['warn', '抽水影响', '抽水 ¥' + fmt(fee, 2) + ' 已让每个分支的净盈亏下降同额；取消抽水后最低为 ' + sgn(c.minProfit + fee, 2) + '，仍然' + (c.minProfit + fee >= 0 ? '可以' : '不能') + '覆盖。']);
+      risk.push(['warn', '情报费影响', '情报费 ¥' + fmt(fee, 2) + ' 已让每个分支的净盈亏下降同额；不计情报费时最低为 ' + sgn(c.minProfit + fee, 2) + '，仍然' + (c.minProfit + fee >= 0 ? '可以' : '不能') + '覆盖。']);
       risk.push(['info', '若只做方向性下注', '盈利分支 ' + c.winCount + ' 支、亏损分支 ' + c.loseCount + ' 支，最坏 ' + sgn(c.minProfit, 0) + '。这不是本工具的推荐路径。']);
     } else if(mode === 'loss'){
       risk.push(['ok', '本轮敞口', '零。四支全亏，方案不成立，不建立头寸。']);
-      risk.push(['bad', '结论', '最高分支仍为 ' + sgn(c.maxProfit, 2) + '，即使不扣抽水也只有 ' + sgn(c.maxProfit + fee, 2) + '。这一把直接放弃。']);
+      risk.push(['bad', '结论', '最高分支仍为 ' + sgn(c.maxProfit, 2) + '，即使不扣情报费也只有 ' + sgn(c.maxProfit + fee, 2) + '。这一把直接放弃。']);
     }
-    risk.push(['info', '抽水口径', '按固定金额、每场扣一次。若平台按流水比例抽水，请把本场预计金额填入，不要填百分比。']);
+    risk.push(['info', '情报费口径', '按固定金额、每场扣一次。若平台按流水比例收取，请把本场预计金额填入，不要填百分比。']);
     risk.push(['warn', '胜率误差', '盈利概率与期望完全由你填的胜率驱动；任一队胜率下调 5pp，推荐方案与结论都可能翻转。']);
     risk.push(['ok', '纪律', '优先四支全不亏；非稳赢方案只在期望 ≥ 0 且你接受亏损概率时考虑。不追、不补、不加倍。']);
 
@@ -1207,8 +1310,8 @@
     /* ---------- notes ---------- */
     H.push(
       '<div class="notes">' +
-        '<p><b>局内追注已隔离。</b>本版不读取任何局内赔率、不做追加计算，四支盈亏完全由局外赔率、注额和抽水决定。</p>' +
-        '<p><b>抽水是固定成本，不是按比例。</b>净盈亏 = 返还 − 场外合计 − 抽水；四支各自扣一次总额，不按投注占比分摊。抽水从 0 调到 2,000，保底会等额下降。</p>' +
+        '<p><b>局内追注已隔离。</b>本版不读取任何局内赔率、不做追加计算，四支盈亏完全由局外赔率、注额和情报费决定。</p>' +
+        '<p><b>情报费是固定成本，不是按比例。</b>净盈亏 = 返还 − 场外合计 − 情报费；四支各自扣一次总额，不按投注占比分摊。情报费从 0 调到 2,000，保底会等额下降。</p>' +
         '<p><b>判定分两层：</b>第一层看四支是否全部 ≥ 0（稳赢）；不满足时，第二层看盈利概率与期望收益。期望为负的方案，即使胜率很高，长期重复也会亏，建议下一把再来。</p>' +
         '<p><b>S ≥ 1 时不要用等额分配。</b>此时按赔率倒数拉平返还，会让四支同时亏；应改按胜率选择投注组合，工具里的「胜率优先 / 期望最大」就是为此准备的。</p>' +
       '</div>'
@@ -1298,6 +1401,8 @@
     var ex = e.target.closest('[data-ex]');
     if(ex){ loadExample(ex.getAttribute('data-ex')); return; }
 
+    if(e.target && e.target.id === 'feeLock'){ toggleFeeLock(); return; }
+
     if(e.target && e.target.id === 'resetBtn'){
       TEAMS.forEach(function(_, i){
         $('odds' + i).value = '';
@@ -1310,6 +1415,7 @@
   });
 
   initInputs();
+  restoreFee();
   render();
 })();
 </script>
