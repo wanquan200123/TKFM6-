@@ -119,6 +119,28 @@
   .vrow .vv{margin-left:auto;font-variant-numeric:tabular-nums;color:#8a949f;white-space:nowrap;padding-left:8px}
   .vrow.bad .vv{color:#a13a3a}
 
+  /* ---------- 雪女判定 ---------- */
+  .snow{margin-top:12px;border-top:1px dashed #e4e8ec;padding-top:10px}
+  .snowh{font-size:11.5px;font-weight:650;color:#151a1f;display:flex;align-items:center;gap:6px}
+  .snowh .tagm2{font-size:9px;font-weight:500;color:#8a949f;border:1px solid #e4e8ec;border-radius:3px;padding:1px 4px}
+  .snowopts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+  .snowopts button{
+    font:inherit;font-size:12px;padding:6px 0;border:1px solid #e0e5ea;background:#fff;
+    border-radius:6px;cursor:pointer;color:#4d5866;transition:.15s;font-variant-numeric:tabular-nums
+  }
+  .snowopts button:hover{border-color:#c9d1d9;background:#fafbfc;color:#151a1f}
+  .snowopts button.on{background:#c62828;border-color:#c62828;color:#fff;font-weight:650}
+  .snowtip{font-size:10.5px;color:#8a949f;margin-top:7px;line-height:1.6}
+  .snowtip.warn{color:#c62828}
+  .snowtip b{font-weight:650}
+  table.inp tr.out td{opacity:.45}
+  table.inp tr.out input{background:#f6f7f9;color:#c2cad3}
+  .outbadge{
+    display:none;font-size:9px;font-weight:600;color:#c62828;background:#fdecec;
+    border-radius:3px;padding:0 4px;margin-left:4px;vertical-align:1px
+  }
+  table.data tr.outrow td{color:#9aa4af}
+
   /* ---------- 截图识别 ---------- */
   .ocr{margin-top:10px;border-top:1px dashed #e4e8ec;padding-top:10px}
   .drop{
@@ -381,6 +403,17 @@
           <button class="lockbtn" id="feeLock" type="button" title="记住这个金额，下次打开自动填入">锁定</button>
         </div>
         <div class="hint">固定金额，直接计入总成本，不是按比例。锁定后本场金额会保存在本机，下次打开自动填入并禁止误改。</div>
+
+        <div class="snow">
+          <div class="snowh">雪女说了第几队赢 <span class="tagm2">可选</span></div>
+          <div class="snowopts">
+            <button type="button" data-snow="1">1</button>
+            <button type="button" data-snow="2">2</button>
+            <button type="button" data-snow="3">3</button>
+            <button type="button" data-snow="4">4</button>
+          </div>
+          <div class="snowtip" id="snowTip">未选择：四队全部参与计算</div>
+        </div>
       </div>
 
       <div class="card">
@@ -416,7 +449,13 @@
   };
 
   var FEE_MIN = 0, FEE_MAX = 1250;
-  var state = { tier: 'mid' };
+  var state = { tier: 'mid', snow: 0 };   /* snow: 0=未选，1-4=雪女说的名次 */
+  var SNOW_OUT = { 1: 2, 2: 3, 3: 0, 4: 0 };  /* 选项 → 出局队伍下标 */
+
+  function outIdx(){
+    var v = SNOW_OUT[state.snow];
+    return (v === undefined) ? -1 : v;
+  }
   var TEAMS = ['A', 'B', 'C', 'D'];
   var TEAM_TITLE = {
     A: '余是第一名队',
@@ -477,6 +516,7 @@
     $('inpBody').innerHTML = TEAMS.map(function(name, i){
       return '<tr>' +
         '<td class="tm"><span class="dot d' + i + '"></span><span class="code">' + name + '</span>' +
+          '<span class="outbadge" id="outb' + i + '">出局</span>' +
           '<span class="tn">' + TEAM_TITLE[name] + '</span></td>' +
         '<td><input id="prob' + i + '" type="number" step="0.01" min="0" max="100" inputmode="decimal" value="25"></td>' +
         '<td><input id="odds' + i + '" type="number" step="0.0001" min="1.01" inputmode="decimal" value="2.5"></td>' +
@@ -497,15 +537,52 @@
       }
       var sv = $('stake' + i).value.trim();
       var x = sv === '' ? 0 : parseFloat(sv);
+      var out = (i === outIdx());
       return {
         name: name,
         title: TEAM_TITLE[name] || name,
         i: i,
         o: isFinite(o) ? o : NaN,
         p: p,
-        x: isFinite(x) ? x : NaN
+        x: out ? 0 : (isFinite(x) ? x : NaN),
+        out: out
       };
     });
+  }
+
+  /* 雪女判定：把出局队的输入锁死并标灰 */
+  function applySnowUI(){
+    var oi = outIdx();
+    TEAMS.forEach(function(_, i){
+      var off = (i === oi);
+      ['prob', 'odds', 'stake'].forEach(function(k){
+        var el = $(k + i);
+        if(!el) return;
+        el.disabled = off;
+        if(off && k === 'stake') el.value = 0;
+      });
+      var st = $('stake' + i);
+      var tr = st && st.closest ? st.closest('tr') : null;
+      if(tr) tr.classList.toggle('out', off);
+      var bd = $('outb' + i);
+      if(bd) bd.style.display = off ? 'inline-block' : 'none';
+    });
+
+    var btns = document.querySelectorAll('[data-snow]');
+    for(var k = 0; k < btns.length; k++){
+      btns[k].classList.toggle('on', Number(btns[k].getAttribute('data-snow')) === state.snow);
+    }
+    var tip = $('snowTip');
+    if(tip){
+      if(oi >= 0){
+        tip.innerHTML = '→ <b>' + TEAMS[oi] + ' ' + (TEAM_TITLE[TEAMS[oi]] || '') +
+          '</b> 本轮出局：不可投注、不计入盈亏与胜率';
+        tip.className = 'snowtip warn';
+      } else {
+        tip.textContent = '未选择：四队全部参与计算';
+        tip.className = 'snowtip';
+      }
+    }
   }
 
   function readFee(){
@@ -914,35 +991,38 @@
 
   function compute(teams, fee){
     var g = GI();
+    var oi = outIdx();
+    var live = teams.map(function(t, i){ return i; }).filter(function(i){ return i !== oi; });
     var C = teams.reduce(function(a, t){ return a + (isNum(t.x) ? t.x : 0); }, 0);
     var T = C + (isNum(fee) ? fee : 0);
     var payouts = teams.map(function(t){ return isNum(t.x) ? t.o * t.x : 0; });
-    var profits = payouts.map(function(p){ return p - T; });
+    var profits = payouts.map(function(p, i){ return i === oi ? NaN : p - T; });
 
-    var minProfit = Math.min.apply(null, profits);
-    var maxProfit = Math.max.apply(null, profits);
-    var minIdx = 0, maxIdx = 0;
-    for(var i = 0; i < profits.length; i++){
-      if(isNum(profits[i]) && (!isNum(profits[minIdx]) || profits[i] < profits[minIdx])) minIdx = i;
-      if(isNum(profits[i]) && (!isNum(profits[maxIdx]) || profits[i] > profits[maxIdx])) maxIdx = i;
-    }
+    var minProfit = Math.min.apply(null, live.map(function(i){ return profits[i]; }));
+    var maxProfit = Math.max.apply(null, live.map(function(i){ return profits[i]; }));
+    var minIdx = live[0], maxIdx = live[0];
+    live.forEach(function(i){
+      if(profits[i] < profits[minIdx]) minIdx = i;
+      if(profits[i] > profits[maxIdx]) maxIdx = i;
+    });
 
-    var teamOk = teams.every(function(t){
+    var teamOk = teams.every(function(t, i){
+      if(i === oi) return true;
       return isNum(t.x) && (Math.abs(t.x) < 1e-9 || (t.x >= g.min && t.x <= g.max));
     });
     var totalOk = C >= g.cMin - 1e-9 && C <= g.cMax + 1e-9;
     var feeOk = isNum(fee) && fee >= FEE_MIN - 1e-9 && fee <= FEE_MAX + 1e-9;
-    var winCount = profits.filter(function(p){ return p > 0; }).length;
-    var loseCount = profits.filter(function(p){ return p < 0; }).length;
-    var betCount = teams.filter(function(t){ return isNum(t.x) && t.x > 0; }).length;
+    var winCount = live.filter(function(i){ return profits[i] > 0; }).length;
+    var loseCount = live.filter(function(i){ return profits[i] < 0; }).length;
+    var betCount = teams.filter(function(t, i){ return i !== oi && isNum(t.x) && t.x > 0; }).length;
 
-    // 概率与期望（按用户胜负率归一化）
-    var pAll = teams.every(hasP);
-    var pSum = teams.reduce(function(a, t){ return a + (hasP(t) ? t.p : 0); }, 0);
+    // 概率与期望（按用户胜负率归一化；出局队不参与）
+    var pAll = live.every(function(i){ return hasP(teams[i]); });
+    var pSum = live.reduce(function(a, i){ return a + (hasP(teams[i]) ? teams[i].p : 0); }, 0);
     var pN = (pAll && pSum > 0) ? pSum : 1;
-    var Pwin = pAll ? teams.reduce(function(a, t, i){ return a + (profits[i] > 0 ? t.p / pN : 0); }, 0) : NaN;
-    var Plose = pAll ? teams.reduce(function(a, t, i){ return a + (profits[i] < 0 ? t.p / pN : 0); }, 0) : NaN;
-    var EV = pAll ? teams.reduce(function(a, t, i){ return a + (t.p / pN) * profits[i]; }, 0) : NaN;
+    var Pwin = pAll ? live.reduce(function(a, i){ return a + (profits[i] > 0 ? teams[i].p / pN : 0); }, 0) : NaN;
+    var Plose = pAll ? live.reduce(function(a, i){ return a + (profits[i] < 0 ? teams[i].p / pN : 0); }, 0) : NaN;
+    var EV = pAll ? live.reduce(function(a, i){ return a + (teams[i].p / pN) * profits[i]; }, 0) : NaN;
 
     return {
       C: C, T: T, fee: isNum(fee) ? fee : 0,
@@ -952,29 +1032,32 @@
       amountOk: teamOk && feeOk,
       winCount: winCount, loseCount: loseCount, betCount: betCount,
       pAll: pAll, pSum: pSum, Pwin: Pwin, Plose: Plose, EV: EV,
+      out: oi, live: live,
       rate: C > 0 ? minProfit / C : NaN
     };
   }
 
   /* 对任意一组注额求：收益区间、盈利概率、期望 */
   function evalXs(teams, xs, fee){
-    var C = xs.reduce(function(a, b){ return a + b; }, 0);
+    var oi = outIdx();
+    var live = [0, 1, 2, 3].filter(function(i){ return i !== oi; });
+    var C = xs.reduce(function(a, b, i){ return a + (i === oi ? 0 : b); }, 0);
     var T = C + fee;
-    var profits = teams.map(function(t, i){ return t.o * xs[i] - T; });
-    var pAll = teams.every(hasP);
-    var pSum = teams.reduce(function(a, t){ return a + (hasP(t) ? t.p : 0); }, 0);
+    var profits = teams.map(function(t, i){ return i === oi ? NaN : t.o * xs[i] - T; });
+    var pAll = live.every(function(i){ return hasP(teams[i]); });
+    var pSum = live.reduce(function(a, i){ return a + (hasP(teams[i]) ? teams[i].p : 0); }, 0);
     var pN = (pAll && pSum > 0) ? pSum : 1;
 
     return {
       xs: xs.slice(),
       C: C, T: T,
       profits: profits,
-      min: Math.min.apply(null, profits),
-      max: Math.max.apply(null, profits),
+      min: Math.min.apply(null, live.map(function(i){ return profits[i]; })),
+      max: Math.max.apply(null, live.map(function(i){ return profits[i]; })),
       pAll: pAll,
-      Pwin: pAll ? teams.reduce(function(a, t, i){ return a + (profits[i] > 0 ? t.p / pN : 0); }, 0) : NaN,
-      Plose: pAll ? teams.reduce(function(a, t, i){ return a + (profits[i] < 0 ? t.p / pN : 0); }, 0) : NaN,
-      EV: pAll ? teams.reduce(function(a, t, i){ return a + (t.p / pN) * profits[i]; }, 0) : NaN
+      Pwin: pAll ? live.reduce(function(a, i){ return a + (profits[i] > 0 ? teams[i].p / pN : 0); }, 0) : NaN,
+      Plose: pAll ? live.reduce(function(a, i){ return a + (profits[i] < 0 ? teams[i].p / pN : 0); }, 0) : NaN,
+      EV: pAll ? live.reduce(function(a, i){ return a + (teams[i].p / pN) * profits[i]; }, 0) : NaN
     };
   }
 
@@ -983,7 +1066,8 @@
      安全边际 margin —— 实际胜率 − 保本胜率，负值意味着长期亏 */
   function planMetrics(teams, xs, fee){
     var plan = evalXs(teams, xs, fee);
-    var pSum = teams.reduce(function(a, t){ return a + (hasP(t) ? t.p : 0); }, 0);
+    var oi2 = outIdx();
+    var pSum = teams.reduce(function(a, t, i){ return a + (i !== oi2 && hasP(t) ? t.p : 0); }, 0);
     var pN = (plan.pAll && pSum > 0) ? pSum : 1;
     var wp = 0, wk = 0;
 
@@ -1006,6 +1090,7 @@
      o·x > (C_others + x + fee)  →  x > (C_others + fee) / (o − 1) */
   function minStakeFor(teams, xs, fee, j){
     var g = GI();
+    if(j === outIdx()) return null;
     var Cother = xs.reduce(function(a, b, i){ return a + (i === j ? 0 : b); }, 0);
     var o = teams[j].o;
     if(!(o > 1)) return null;
@@ -1061,16 +1146,17 @@
 
   /* S<1 时的等额覆盖方案（已扣情报费后仍有保底才算数） */
   function coveragePlan(teams, fee){
-    var g = GI();
-    var S = teams.reduce(function(a, t){ return a + 1 / t.o; }, 0);
+    var g = GI(), oi = outIdx();
+    var live = [0, 1, 2, 3].filter(function(i){ return i !== oi; });
+    var S = live.reduce(function(a, i){ return a + 1 / teams[i].o; }, 0);
     if(S >= 1) return null;
 
-    var maxO = Math.max.apply(null, teams.map(function(t){ return t.o; }));
-    var minO = Math.min.apply(null, teams.map(function(t){ return t.o; }));
+    var minO = Math.min.apply(null, live.map(function(i){ return teams[i].o; }));
     var K = g.max * minO;
-    var xs = teams.map(function(t){ return Math.round(K / t.o); });
+    var xs = [0, 0, 0, 0];
+    live.forEach(function(i){ xs[i] = Math.round(K / teams[i].o); });
 
-    if(xs.some(function(x){ return x < g.min - 1e-9 || x > g.max + 1e-9; })) return null;
+    if(live.some(function(i){ return xs[i] < g.min - 1e-9 || xs[i] > g.max + 1e-9; })) return null;
 
     var plan = evalXs(teams, xs, fee);
     if(!(plan.min > 0)) return null;
@@ -1081,7 +1167,8 @@
      翻转点 = (其余三支合计 + 情报费) ÷ (赔率 − 1)，让搜索能落在临界值上 */
   function searchPlans(teams, fee){
     var g = GI();
-    var lists = teams.map(function(t){
+    var lists = teams.map(function(t, jj){
+      if(jj === outIdx()) return [0];
       var arr = [0];
       for(var k = 0; k <= 8; k++) arr.push(Math.round(g.min + (g.max - g.min) * k / 8));
       [0, g.min, 2 * g.min, 3 * g.min, g.max, 2 * g.max, 3 * g.max].forEach(function(co){
@@ -1230,6 +1317,7 @@
     var C = c.C, T = c.T, fee = c.fee;
     var payouts = c.payouts, profits = c.profits;
 
+    var NT = c.out >= 0 ? '三' : '四';
     var covered = c.loseCount === 0 && c.betCount > 0;
     var allLoss = c.maxProfit < 0;
     var mode = !c.amountOk ? 'invalid' : (covered ? 'win' : (allLoss ? 'loss' : 'part'));
@@ -1263,9 +1351,9 @@
           '<span class="tag">局外结算 · 全覆盖</span>' +
           '<h2>可以下注</h2>' +
           '<p>场外合计 <b>¥' + fmt(C, 2) + '</b>，情报费 <b>¥' + fmt(fee, 2) + '</b>，总成本 <b>¥' + fmt(T, 2) + '</b>。' +
-          '四支中奖返还最低 <b>¥' + fmt(payouts[c.minIdx], 2) + '</b>，扣除本金与情报费后最低仍为 ' +
+          NT + '支中奖返还最低 <b>¥' + fmt(payouts[c.minIdx], 2) + '</b>，扣除本金与情报费后最低仍为 ' +
           '<b class="hi">' + sgn(c.minProfit, 2) + '（' + spct(c.rate) + '）</b>。</p>' +
-          '<p>四种结果全部不亏，这是唯一值得下注的状态。该结论只看赔率、注额与情报费。' +
+          '<p>' + (c.out >= 0 ? '在场三支全部不亏' : '四种结果全部不亏') + '，这是唯一值得下注的状态。该结论只看赔率、注额与情报费。' +
           (c.pAll ? '按你填的胜率：盈利概率 <b>100%</b>，期望 <b>' + sgn(c.EV, 0) + '</b>。' : '') + '</p>' +
           '<span class="indep">独立结算：4 / 4 支不亏，最低 ' + sgn(c.minProfit, 2) + '</span>' +
         '</div>'
@@ -1276,7 +1364,7 @@
           '<span class="tag">局外结算 · 全亏</span>' +
           '<h2>下一把再来</h2>' +
           '<p>场外合计 <b>¥' + fmt(C, 2) + '</b>，情报费 <b>¥' + fmt(fee, 2) + '</b>，总成本 <b>¥' + fmt(T, 2) + '</b>。' +
-          '四支返还最高只有 <b>¥' + fmt(payouts[c.maxIdx], 2) + '</b>（' + teams[c.maxIdx].name + ' 队），' +
+          NT + '支返还最高只有 <b>¥' + fmt(payouts[c.maxIdx], 2) + '</b>（' + teams[c.maxIdx].name + ' 队），' +
           '最好结果仍为 <b class="hi">' + sgn(c.maxProfit, 2) + '</b>。</p>' +
           '<p>没有任何一支能覆盖本金加情报费。这一把投进去就是亏，直接等下一场。' +
           (c.pAll ? '盈利概率 <b>0%</b>，期望 <b>' + sgn(c.EV, 0) + '</b>。' : '') + '</p>' +
@@ -1314,7 +1402,7 @@
           '<h2>' + vTitle + '</h2>' +
           '<p>场外合计 <b>¥' + fmt(C, 2) + '</b>，情报费 <b>¥' + fmt(fee, 2) + '</b>，总成本 <b>¥' + fmt(T, 2) + '</b>。' +
           '盈利分支：<b>' + winTxt + '</b>；亏损分支：<b class="hi">' + loseTxt + '</b>。</p>' +
-          '<p>四支净盈亏区间 <b>[' + sgn(c.minProfit, 2) + ', ' + sgn(c.maxProfit, 2) + ']</b>。' +
+          '<p>' + NT + '支净盈亏区间 <b>[' + sgn(c.minProfit, 2) + ', ' + sgn(c.maxProfit, 2) + ']</b>。' +
           (c.pAll ? '只要还有一个分支亏损，就不是稳赢。' : '填全四队胜率后，可计算盈利概率与期望收益。') + '</p>' +
           evLine +
           '<span class="indep">独立结算：' + c.winCount + ' / 4 支盈利，最坏 ' + sgn(c.minProfit, 2) + '</span>' +
@@ -1325,7 +1413,7 @@
     /* ---------- kpis ---------- */
     var tied = Math.abs(c.maxProfit - c.minProfit) < 0.005;
     H.push('<div class="kpis">' +
-      kpi('场外合计', '¥' + fmt(C, 0), '已投 ' + c.betCount + ' / 4 支') +
+      kpi('场外合计', '¥' + fmt(C, 0), '已投 ' + c.betCount + ' / ' + c.live.length + ' 支') +
       kpi('总成本', '¥' + fmt(T, 0), '含情报费 ¥' + fmt(fee, 0)) +
       kpi('收益区间', sgn(c.minProfit, 0) + ' ~ ' + sgn(c.maxProfit, 0), '最低 / 最高', 'sm') +
       kpi('盈利概率', c.pAll ? pct(c.Pwin, 1) : '需胜率', c.pAll ? '亏损概率 ' + pct(c.Plose, 1) : '填全四队胜率') +
@@ -1336,6 +1424,14 @@
     /* ---------- settlement ---------- */
     if(mode !== 'invalid'){
       var rows = teams.map(function(t, i){
+        if(t.out){
+          return '<tr class="outrow">' +
+            '<td class="tm"><span class="dot d' + i + '"></span><span class="code">' + t.name + '</span>' +
+              '<span class="outbadge" style="display:inline-block">出局</span>' +
+              '<span class="tn">' + t.title + '</span></td>' +
+            '<td colspan="5" style="text-align:left">雪女判定本轮出局 · 不计入盈亏</td>' +
+          '</tr>';
+        }
         var noBet = !isNum(t.x) || t.x <= 0;
         return '<tr class="' + (!tied && profits[i] === c.minProfit ? 'hi-row' : '') + '">' +
           '<td class="tm"><span class="dot d' + i + '"></span><span class="code">' + t.name + '</span>' +
@@ -1525,7 +1621,7 @@
           H.push(
             '<div class="card">' +
               '<h3><span class="n">' + cn() + '</span>无需权衡胜率</h3>' +
-              '<p class="muted">四支已经全部不亏，盈利概率 100%，不存在「用期望换胜率」的问题——这一场按上表注额直接下注即可。</p>' +
+              '<p class="muted">' + NT + '支已经全部不亏，盈利概率 100%，不存在「用期望换胜率」的问题——这一场按上表注额直接下注即可。</p>' +
             '</div>'
           );
         } else if(!marg.length){
@@ -1595,9 +1691,12 @@
         '<div class="chk">' +
           chkRow(c.teamOk, '每队 0 或 ' + fmt(g.min, 0) + '–' + fmt(g.max, 0), fmt(Math.min.apply(null, teams.map(function(t){ return t.x; })), 0) + ' – ' + fmt(Math.max.apply(null, teams.map(function(t){ return t.x; })), 0)) +
           chkRow(c.feeOk, '情报费 0–1,250', '¥' + fmt(fee, 2)) +
-          chkRow(c.betCount > 0, '至少投注 1 支', c.betCount + ' / 4') +
+          (c.out >= 0
+            ? chkRow(true, '雪女判定：' + TEAMS[c.out] + ' 队出局', '已排除')
+            : chkRow(null, '雪女判定', '未选择')) +
+          chkRow(c.betCount > 0, '至少投注 1 支', c.betCount + ' / ' + c.live.length) +
           chkRow(c.maxProfit >= 0, '至少 1 支不亏', c.winCount + ' 支盈利 / ' + c.loseCount + ' 支亏损') +
-          chkRow(covered, '四支全部不亏（下注标准）', c.loseCount === 0 ? '是' : c.loseCount + ' 支亏损') +
+          chkRow(covered, NT + '支全部不亏（下注标准）', c.loseCount === 0 ? '是' : c.loseCount + ' 支亏损') +
         '</div>' +
         '<div class="hint">前四行是输入合规；最后一行是「稳赢」标准。不满足时不是不能下注，而是转为按胜率判断——盈利概率与期望见上一张表，期望为负才建议下一把再来。</div>' +
       '</div>'
@@ -1606,6 +1705,9 @@
     /* ---------- basis ---------- */
     var lines = [];
     lines.push('场次：' + g.name + '（单队 ' + fmt(g.min, 0) + '–' + fmt(g.max, 0) + '）');
+    if(c.out >= 0){
+      lines.push('雪女判定：' + TEAMS[c.out] + ' ' + (TEAM_TITLE[TEAMS[c.out]] || '') + ' 本轮出局（注额按 0 计，不参与盈亏）');
+    }
     lines.push('场外合计 C = ' + teams.map(function(t){ return fmt(t.x, 0); }).join(' + ') + ' = ' + fmt(C, 2));
     lines.push('情报费 F = ' + fmt(fee, 2));
     lines.push('总成本 T = C + F = ' + fmt(C, 2) + ' + ' + fmt(fee, 2) + ' = ' + fmt(T, 2));
@@ -1626,7 +1728,7 @@
       lines.push('盈利概率 = Σ(p_i，满足 K_i > T) = ' + pct(c.Pwin, 2) + '；亏损概率 = ' + pct(c.Plose, 2));
     }
     lines.push('');
-    lines.push('判定：' + (mode === 'win' ? '四支全部不亏 → 可以下注' : (mode === 'loss' ? '四支全亏 → 下一把再来' : '存在亏损分支 → 不是稳赢，下一把再来')));
+    lines.push('判定：' + (mode === 'win' ? NT + '支全部不亏 → 可以下注' : (mode === 'loss' ? '四支全亏 → 下一把再来' : '存在亏损分支 → 不是稳赢，下一把再来')));
 
     H.push(
       '<div class="card">' +
@@ -1638,7 +1740,7 @@
     /* ---------- risk ---------- */
     var risk = [];
     if(mode === 'win'){
-      risk.push(['ok', '结果风险', '四支全部不亏，最低 ' + sgn(c.minProfit, 2) + '，结果维度无亏损分支。']);
+      risk.push(['ok', '结果风险', NT + '支全部不亏，最低 ' + sgn(c.minProfit, 2) + '，结果维度无亏损分支。']);
       risk.push(['ok', '情报费已计入', '每支净盈亏都已扣除 ¥' + fmt(fee, 2) + '；情报费提高会直接压低保底。']);
       risk.push(['warn', '成交风险', '必须四笔全部成交。任一笔被拒或赔率跳变，覆盖失效，剩余头寸变为裸露敞口。']);
       risk.push(['info', '金额约束', '每队 0 或 ' + fmt(g.min, 0) + '–' + fmt(g.max, 0) + '；场外合计 ¥' + fmt(C, 0) + '（不设限）。']);
@@ -1652,6 +1754,10 @@
     }
     risk.push(['info', '情报费口径', '按固定金额、每场扣一次。若平台按流水比例收取，请把本场预计金额填入，不要填百分比。']);
     risk.push(['warn', '胜率误差', '盈利概率与期望完全由你填的胜率驱动；任一队胜率下调 5pp，推荐方案与结论都可能翻转。']);
+    if(c.out >= 0){
+      risk.push(['info', '雪女判定', TEAMS[c.out] + ' ' + (TEAM_TITLE[TEAMS[c.out]] || '') +
+        ' 本轮出局：不投注、不计入盈亏，也不参与胜率归一化。<b>注意：该支若实际获胜，本轮所有投注均为全损</b>，这个分支不会出现在上面的收益区间里——判定错了就是全亏，不是保底。']);
+    }
     risk.push(['ok', '纪律', '优先四支全不亏；非稳赢方案只在期望 ≥ 0 且你接受亏损概率时考虑。不追、不补、不加倍。']);
 
     H.push(
@@ -1798,6 +1904,15 @@
     var ex = e.target.closest('[data-ex]');
     if(ex){ loadExample(ex.getAttribute('data-ex')); return; }
 
+    var sn = e.target.closest('[data-snow]');
+    if(sn){
+      var v = Number(sn.getAttribute('data-snow'));
+      state.snow = (state.snow === v) ? 0 : v;
+      applySnowUI();
+      render();
+      return;
+    }
+
     if(e.target && e.target.id === 'ocrApply'){ applyOCR(); return; }
     if(e.target && e.target.id === 'ocrRetry'){ $('ocrFile').click(); return; }
 
@@ -1816,6 +1931,7 @@
 
   initInputs();
   restoreFee();
+  applySnowUI();
   render();
 })();
 </script>
