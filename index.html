@@ -119,6 +119,30 @@
   .vrow .vv{margin-left:auto;font-variant-numeric:tabular-nums;color:#8a949f;white-space:nowrap;padding-left:8px}
   .vrow.bad .vv{color:#a13a3a}
 
+  /* ---------- 截图识别 ---------- */
+  .ocr{margin-top:10px;border-top:1px dashed #e4e8ec;padding-top:10px}
+  .drop{
+    border:1px dashed #d6dde4;border-radius:8px;padding:13px 10px;text-align:center;
+    font-size:11px;color:#6b7683;cursor:pointer;background:#fafbfc;transition:.15s;line-height:1.6
+  }
+  .drop:hover,.drop.over{border-color:#d49a9a;background:#fdf7f7;color:#a52a2a}
+  .drop b{color:#151a1f;font-weight:650}
+  .ocrmsg{font-size:11px;color:#6b7683;margin-top:8px;min-height:15px;line-height:1.6}
+  .ocrmsg.err{color:#c62828}
+  .ocrmsg.ok{color:#0f7b55}
+  .ocrtab{width:100%;border-collapse:collapse;font-size:11px;margin-top:4px;table-layout:fixed}
+  .ocrtab th{font-size:9.5px;color:#8a949f;font-weight:500;text-align:left;padding:0 0 5px;white-space:nowrap}
+  .ocrtab th:nth-child(1){width:30px}
+  .ocrtab th:nth-child(2){width:26px}
+  .ocrtab td{padding:3px 0;vertical-align:middle}
+  .ocrtab tr.grp td{border-top:1px solid #f0f3f6}
+  .ocrtab td.tm{font-size:12px;font-weight:650;color:#151a1f;vertical-align:middle}
+  .ocrtab td.lb{font-size:9.5px;color:#8a949f;padding-left:2px}
+  .ocrtab img{display:block;height:22px;width:auto;border:1px solid #eef1f4;border-radius:3px;background:#fff}
+  .ocrtab td.v{font-variant-numeric:tabular-nums;font-weight:650;font-size:11.5px;text-align:right;padding-right:2px}
+  .ocrtab td.bad{color:#c62828}
+  .ocrbtns{display:flex;gap:6px;margin-top:9px}
+
   /* ---------- buttons ---------- */
   .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
   button.ghost{
@@ -334,6 +358,15 @@
         <div class="btns">
           <button class="ghost primary" id="autoBtn">智能推荐分配</button>
           <button class="ghost" id="minBtn">全部最低</button>
+          <button class="ghost" id="ocrBtn">从截图填入</button>
+        </div>
+        <div class="ocr" id="ocrPanel" hidden>
+          <div class="drop" id="dropZone">
+            <b>粘贴截图</b>（Ctrl+V）或点击选择文件
+            <input type="file" id="ocrFile" accept="image/*" hidden>
+          </div>
+          <div class="ocrmsg" id="ocrMsg"></div>
+          <div class="ocrout" id="ocrOut"></div>
         </div>
         <div class="vbox" id="vbox"></div>
         <div class="hint" id="stakeHint"></div>
@@ -445,8 +478,8 @@
       return '<tr>' +
         '<td class="tm"><span class="dot d' + i + '"></span><span class="code">' + name + '</span>' +
           '<span class="tn">' + TEAM_TITLE[name] + '</span></td>' +
-        '<td><input id="prob' + i + '" type="number" step="0.1" min="0" max="100" inputmode="decimal" value="25"></td>' +
-        '<td><input id="odds' + i + '" type="number" step="0.1" min="1.01" inputmode="decimal" value="2.5"></td>' +
+        '<td><input id="prob' + i + '" type="number" step="0.01" min="0" max="100" inputmode="decimal" value="25"></td>' +
+        '<td><input id="odds' + i + '" type="number" step="0.0001" min="1.01" inputmode="decimal" value="2.5"></td>' +
         '<td><input id="stake' + i + '" type="number" step="1" min="0" max="' + g.max + '" inputmode="numeric" value="' + g.min + '"></td>' +
       '</tr>';
     }).join('');
@@ -480,6 +513,245 @@
     if(v === '') return 0;
     var f = parseFloat(v);
     return isFinite(f) ? f : NaN;
+  }
+
+  /* ================= 截图识别（本地离线，不上传） ================= */
+  var _ocrWorker = null, _ocrVals = null;
+
+  var OCR_JS = [
+    'https://fastly.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js',
+    'https://unpkg.com/tesseract.js@7.0.0/dist/tesseract.min.js'
+  ];
+  var OCR_BASE = 'https://fastly.jsdelivr.net/npm/';
+
+  function ocrMsg(t, cls){
+    var el = $('ocrMsg');
+    if(!el) return;
+    el.textContent = t || '';
+    el.className = 'ocrmsg' + (cls ? ' ' + cls : '');
+  }
+
+  function loadScript(urls){
+    return new Promise(function(resolve, reject){
+      var i = 0;
+      (function next(){
+        if(i >= urls.length){ reject(new Error('引擎脚本加载失败')); return; }
+        var sc = document.createElement('script');
+        sc.src = urls[i++];
+        sc.onload = function(){ resolve(); };
+        sc.onerror = next;
+        document.head.appendChild(sc);
+      })();
+    });
+  }
+
+  async function getOCRWorker(){
+    if(_ocrWorker) return _ocrWorker;
+    if(!window.Tesseract){
+      ocrMsg('首次使用需加载识别引擎（约 3MB，之后走缓存）…');
+      await loadScript(OCR_JS);
+    }
+    _ocrWorker = await window.Tesseract.createWorker('eng', 1, {
+      workerPath: OCR_BASE + 'tesseract.js@7.0.0/dist/worker.min.js',
+      corePath: OCR_BASE + 'tesseract.js-core@7.0.0/',
+      langPath: 'https://tessdata.projectnaptha.com/4.0.0_fast',
+      gzip: true,
+      logger: function(m){
+        if(m && m.status === 'recognizing text'){
+          ocrMsg('识别中… ' + Math.round((m.progress || 0) * 100) + '%');
+        }
+      }
+    });
+    await _ocrWorker.setParameters({
+      tessedit_char_whitelist: '0123456789.',
+      tessedit_pageseg_mode: '7'
+    });
+    return _ocrWorker;
+  }
+
+  /* 定位四行深紫数值条，切出 8 个数字格 */
+  function extractCells(img){
+    var W = img.naturalWidth, H = img.naturalHeight;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0);
+    var data = ctx.getImageData(0, 0, W, H).data;
+
+    function isPurple(i){
+      var r = data[i], g = data[i+1], b = data[i+2];
+      return r < 90 && g < 80 && b > 55 && b > r + 20 && b < 190;
+    }
+
+    var bands = [], cur = null;
+    for(var y = 0; y < H; y++){
+      var cnt = 0, minx = 1e9, maxx = -1;
+      for(var x = 0; x < W; x++){
+        var i = (y * W + x) * 4;
+        if(isPurple(i)){ cnt++; if(x < minx) minx = x; if(x > maxx) maxx = x; }
+      }
+      var on = cnt > Math.max(40, W * 0.12);
+      if(on && !cur){ cur = { y0: y, y1: y, minx: minx, maxx: maxx }; }
+      else if(on && cur){ cur.y1 = y; if(minx < cur.minx) cur.minx = minx; if(maxx > cur.maxx) cur.maxx = maxx; }
+      else if(!on && cur){ bands.push(cur); cur = null; }
+    }
+    if(cur) bands.push(cur);
+
+    var rows = bands.filter(function(b){
+      var h = b.y1 - b.y0, w = b.maxx - b.minx;
+      return h >= H * 0.013 && h <= H * 0.034 && w > W * 0.35 && w < W * 0.78;
+    });
+
+    if(rows.length !== 4){
+      rows = [0, 1, 2, 3].map(function(k){
+        return { y0: Math.round(H * (0.21771 + k * 0.10521)), y1: Math.round(H * (0.21771 + k * 0.10521)) + Math.round(H * 0.0208) };
+      });
+    }
+
+    function render(x0, x1, y0, y1){
+      var w = Math.max(8, Math.round(x1 - x0)), h = Math.max(8, Math.round(y1 - y0));
+      var src = document.createElement('canvas'); src.width = w; src.height = h;
+      var sctx = src.getContext('2d');
+      var im = sctx.createImageData(w, h);
+      for(var yy = 0; yy < h; yy++){
+        for(var xx = 0; xx < w; xx++){
+          var sx = Math.round(x0 + xx), sy = Math.round(y0 + yy);
+          var b = 0;
+          if(sx >= 0 && sx < W && sy >= 0 && sy < H){
+            var ii = (sy * W + sx) * 4;
+            b = Math.max(data[ii], data[ii+1], data[ii+2]);
+          }
+          var t = (b - 120) / 115;
+          t = t < 0 ? 0 : (t > 1 ? 1 : t);
+          var v = Math.round(255 * (1 - t));
+          var o = (yy * w + xx) * 4;
+          im.data[o] = im.data[o+1] = im.data[o+2] = v; im.data[o+3] = 255;
+        }
+      }
+      sctx.putImageData(im, 0, 0);
+      var scale = Math.min(8, Math.max(3, Math.round(150 / h)));
+      var big = document.createElement('canvas');
+      big.width = w * scale; big.height = h * scale;
+      var bctx = big.getContext('2d');
+      bctx.imageSmoothingEnabled = true; bctx.imageSmoothingQuality = 'high';
+      bctx.fillStyle = '#fff'; bctx.fillRect(0, 0, big.width, big.height);
+      bctx.drawImage(src, 0, 0, big.width, big.height);
+      return big;
+    }
+
+    return rows.map(function(r){
+      var bh = Math.max(14, r.y1 - r.y0);
+      var y0 = r.y0 + bh * 0.18, y1 = r.y0 + bh * 0.90;
+      return {
+        prob: render(W * 0.460, W * 0.590, y0, y1),
+        odds: render(W * 0.780, W * 0.900, y0, y1)
+      };
+    });
+  }
+
+  function parseCell(txt, kind){
+    var t = (txt || '').replace(/\s/g, '');
+    var re = kind === 'prob' ? /\d{1,3}\.\d{2}/ : /\d{1,2}\.\d{4}/;
+    var m = t.match(re);
+    return m ? parseFloat(m[0]) : NaN;
+  }
+
+  async function recognizeImage(file){
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    await new Promise(function(res, rej){
+      img.onload = res; img.onerror = function(){ rej(new Error('图片读取失败')); };
+      img.src = url;
+    });
+
+    if(img.naturalWidth < 600) ocrMsg('图片偏小，可能影响识别…');
+
+    var cells = extractCells(img);
+    var worker = await getOCRWorker();
+
+    var vals = [];
+    for(var i = 0; i < 4; i++){
+      ocrMsg('识别中… ' + (i * 2) + ' / 8');
+      var rp = await worker.recognize(cells[i].prob);
+      var ro = await worker.recognize(cells[i].odds);
+      vals.push({
+        p: parseCell(rp.data.text, 'prob'),
+        o: parseCell(ro.data.text, 'odds'),
+        pUrl: cells[i].prob.toDataURL('image/png'),
+        oUrl: cells[i].odds.toDataURL('image/png')
+      });
+      ocrMsg('识别中… ' + (i * 2 + 2) + ' / 8');
+    }
+    URL.revokeObjectURL(url);
+    return vals;
+  }
+
+  function renderOCR(vals){
+    var miss = [], probs = [], oddsBad = [];
+    vals.forEach(function(v, i){
+      if(!isFinite(v.p) || !isFinite(v.o)) miss.push(TEAMS[i]);
+      if(isFinite(v.p)) probs.push(v.p);
+      if(isFinite(v.o) && (v.o < 1.01 || v.o > 100)) oddsBad.push(TEAMS[i]);
+    });
+
+    var pSum = probs.reduce(function(a, b){ return a + b; }, 0);
+    var rowsHtml = vals.map(function(v, i){
+      return '<tr class="grp">' +
+          '<td class="tm" rowspan="2">' + TEAMS[i] + '</td>' +
+          '<td class="lb">胜率</td>' +
+          '<td><img src="' + v.pUrl + '"></td>' +
+          '<td class="v' + (isFinite(v.p) ? '' : ' bad') + '">' + (isFinite(v.p) ? v.p.toFixed(2) + '%' : '未识别') + '</td>' +
+        '</tr>' +
+        '<tr>' +
+          '<td class="lb">赔率</td>' +
+          '<td><img src="' + v.oUrl + '"></td>' +
+          '<td class="v' + (isFinite(v.o) ? '' : ' bad') + '">' + (isFinite(v.o) ? v.o.toFixed(4) : '未识别') + '</td>' +
+        '</tr>';
+    }).join('');
+
+    $('ocrOut').innerHTML =
+      '<table class="ocrtab">' +
+        '<thead><tr><th>队伍</th><th></th><th>截图</th><th style="text-align:right">识别</th></tr></thead>' +
+        '<tbody>' + rowsHtml + '</tbody>' +
+      '</table>' +
+      '<div class="ocrbtns">' +
+        '<button class="ghost primary" id="ocrApply">确认填入</button>' +
+        '<button class="ghost" id="ocrRetry">换一张</button>' +
+      '</div>';
+
+    if(miss.length){
+      ocrMsg('有 ' + miss.length + ' 个数字没认出来（' + miss.join('、') + '），请换一张更清晰的截图', 'err');
+    } else if(oddsBad.length){
+      ocrMsg('赔率超出常见范围（' + oddsBad.join('、') + '），请核对', 'err');
+    } else if(Math.abs(pSum - 100) > 1){
+      ocrMsg('四队胜率合计 ' + pSum.toFixed(2) + '%，不等于 100%，可能有一格认错了，请对照截图', 'err');
+    } else {
+      ocrMsg('识别完成，四队胜率合计 ' + pSum.toFixed(2) + '%', 'ok');
+    }
+    _ocrVals = vals;
+  }
+
+  async function handleOCRFile(file){
+    if(!file) return;
+    $('ocrOut').innerHTML = '';
+    _ocrVals = null;
+    try{
+      ocrMsg('正在处理图片…');
+      var vals = await recognizeImage(file);
+      renderOCR(vals);
+    }catch(e){
+      ocrMsg('识别失败：' + (e && e.message ? e.message : '未知错误') + '（需要联网加载引擎，首次约 3MB）', 'err');
+    }
+  }
+
+  function applyOCR(){
+    if(!_ocrVals) return;
+    _ocrVals.forEach(function(v, i){
+      if(isFinite(v.p)) $('prob' + i).value = v.p.toFixed(2);
+      if(isFinite(v.o)) $('odds' + i).value = v.o.toFixed(4);
+    });
+    render();
+    ocrMsg('已填入左侧，请核对后再决定是否下注', 'ok');
   }
 
   /* 情报费锁定：把金额存本机，下次打开自动填入并禁止误改 */
@@ -1382,6 +1654,46 @@
   $('autoBtn').addEventListener('click', autoAllocate);
   $('minBtn').addEventListener('click', setMin);
 
+  $('ocrBtn').addEventListener('click', function(){
+    var panel = $('ocrPanel');
+    panel.hidden = !panel.hidden;
+    if(!panel.hidden) ocrMsg('粘贴一张包含四队胜率与赔率的截图，自动填入左侧');
+  });
+
+  $('dropZone').addEventListener('click', function(){ $('ocrFile').click(); });
+  $('ocrFile').addEventListener('change', function(e){
+    if(e.target.files && e.target.files[0]) handleOCRFile(e.target.files[0]);
+    e.target.value = '';
+  });
+
+  ['dragenter', 'dragover'].forEach(function(t){
+    $('dropZone').addEventListener(t, function(e){
+      e.preventDefault(); $('dropZone').classList.add('over');
+    });
+  });
+  ['dragleave', 'drop'].forEach(function(t){
+    $('dropZone').addEventListener(t, function(e){
+      e.preventDefault(); $('dropZone').classList.remove('over');
+    });
+  });
+  $('dropZone').addEventListener('drop', function(e){
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if(f) handleOCRFile(f);
+  });
+
+  document.addEventListener('paste', function(e){
+    if($('ocrPanel').hidden) return;
+    var items = e.clipboardData && e.clipboardData.items;
+    if(!items) return;
+    for(var i = 0; i < items.length; i++){
+      if(items[i].type && items[i].type.indexOf('image') === 0){
+        e.preventDefault();
+        handleOCRFile(items[i].getAsFile());
+        return;
+      }
+    }
+  });
+
   document.addEventListener('input', function(e){
     if(e.target && e.target.tagName === 'INPUT') render();
   });
@@ -1400,6 +1712,9 @@
 
     var ex = e.target.closest('[data-ex]');
     if(ex){ loadExample(ex.getAttribute('data-ex')); return; }
+
+    if(e.target && e.target.id === 'ocrApply'){ applyOCR(); return; }
+    if(e.target && e.target.id === 'ocrRetry'){ $('ocrFile').click(); return; }
 
     if(e.target && e.target.id === 'feeLock'){ toggleFeeLock(); return; }
 
