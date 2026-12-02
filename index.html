@@ -315,7 +315,7 @@
         <h3><span class="n">0</span>场次级别</h3>
         <div class="tiers" id="tiers">
           <button data-tier="fass">法斯帝国赛道</button>
-          <button data-tier="mid" class="on">烈日过赛道</button>
+          <button data-tier="mid" class="on">烈日国赛道</button>
           <button data-tier="high">矮人国赛道</button>
           <button data-tier="top">精灵国赛道</button>
         </div>
@@ -341,9 +341,9 @@
       </div>
 
       <div class="card">
-        <h3><span class="n">2</span>情报费 <span class="tagm">0–2,000</span></h3>
+        <h3><span class="n">2</span>情报费 <span class="tagm">0–1,250</span></h3>
         <div class="feerow">
-          <input id="fee" type="number" step="1" min="0" max="2000" inputmode="numeric" value="0">
+          <input id="fee" type="number" step="1" min="0" max="1250" inputmode="numeric" value="0">
           <span class="unit">元 / 场</span>
           <button class="lockbtn" id="feeLock" type="button" title="记住这个金额，下次打开自动填入">锁定</button>
         </div>
@@ -377,12 +377,12 @@
 
   var TIERS = {
     fass: { name: '法斯帝国赛道', min: 250,  max: 1000 },
-    mid:  { name: '烈日过赛道',   min: 750,  max: 3000 },
+    mid:  { name: '烈日国赛道',   min: 750,  max: 3000 },
     high: { name: '矮人国赛道',   min: 2500, max: 10000 },
     top:  { name: '精灵国赛道',   min: 7500, max: 30000 }
   };
 
-  var FEE_MIN = 0, FEE_MAX = 2000;
+  var FEE_MIN = 0, FEE_MAX = 1250;
   var state = { tier: 'mid' };
   var TEAMS = ['A', 'B', 'C', 'D'];
   var TEAM_TITLE = {
@@ -767,7 +767,7 @@
     $('chips').innerHTML =
       '<span>每队 <b>0 或 ' + fmt(g.min, 0) + '–' + fmt(g.max, 0) + '</b></span>' +
       '<span>场外合计 <b>不设限</b></span>' +
-      '<span>情报费 <b>0–2,000</b></span>' +
+      '<span>情报费 <b>0–1,250</b></span>' +
       '<span>局外赔率 <b>2.5–10</b></span>';
 
     $('tierline').innerHTML =
@@ -800,7 +800,7 @@
     box.innerHTML =
       row(!anyBad && c.teamOk, '每队 0 或 ' + fmt(g.min, 0) + '–' + fmt(g.max, 0), anyBad ? '有未填' : fmt(sMin, 0) + ' – ' + fmt(sMax, 0)) +
       row(null, '场外合计（不设限）', '¥' + fmt(c.C, 0)) +
-      row(c.feeOk, '情报费 0–2,000', '¥' + fmt(c.fee, 0)) +
+      row(c.feeOk, '情报费 0–1,250', '¥' + fmt(c.fee, 0)) +
       row(c.betCount > 0, '至少投注 1 支', c.betCount + ' / 4 支');
   }
 
@@ -891,13 +891,13 @@
       }).map(function(t){ return t.name + ' ' + (isNum(t.x) ? fmt(t.x, 0) : '未填'); }).join('、');
       var detail = [];
       if(badTxt) detail.push('投注额不合法：<b>' + badTxt + '</b>');
-      if(!c.feeOk) detail.push('情报费 ¥' + fmt(fee, 0) + ' 不在 0–2,000');
+      if(!c.feeOk) detail.push('情报费 ¥' + fmt(fee, 0) + ' 不在 0–1,250');
       H.push(
         '<div class="verdict wait">' +
           '<span class="tag">金额不合规 · 不结算</span>' +
           '<h2>先修正金额</h2>' +
           '<p>' + detail.join('；') + '。本场（' + g.name + '）单队只能填 0（不投）或 ' +
-          fmt(g.min, 0) + '–' + fmt(g.max, 0) + '，情报费 0–2,000。场外合计不设限。金额不合规时，四支盈亏没有可比性。</p>' +
+          fmt(g.min, 0) + '–' + fmt(g.max, 0) + '，情报费 0–1,250。场外合计不设限。金额不合规时，四支盈亏没有可比性。</p>' +
         '</div>'
       );
     } else if(mode === 'win'){
@@ -1237,7 +1237,7 @@
         '<h3><span class="n">' + cn() + '</span>判定条件</h3>' +
         '<div class="chk">' +
           chkRow(c.teamOk, '每队 0 或 ' + fmt(g.min, 0) + '–' + fmt(g.max, 0), fmt(Math.min.apply(null, teams.map(function(t){ return t.x; })), 0) + ' – ' + fmt(Math.max.apply(null, teams.map(function(t){ return t.x; })), 0)) +
-          chkRow(c.feeOk, '情报费 0–2,000', '¥' + fmt(fee, 2)) +
+          chkRow(c.feeOk, '情报费 0–1,250', '¥' + fmt(fee, 2)) +
           chkRow(c.betCount > 0, '至少投注 1 支', c.betCount + ' / 4') +
           chkRow(c.maxProfit >= 0, '至少 1 支不亏', c.winCount + ' 支盈利 / ' + c.loseCount + ' 支亏损') +
           chkRow(covered, '四支全部不亏（下注标准）', c.loseCount === 0 ? '是' : c.loseCount + ' 支亏损') +
@@ -1311,7 +1311,7 @@
     H.push(
       '<div class="notes">' +
         '<p><b>局内追注已隔离。</b>本版不读取任何局内赔率、不做追加计算，四支盈亏完全由局外赔率、注额和情报费决定。</p>' +
-        '<p><b>情报费是固定成本，不是按比例。</b>净盈亏 = 返还 − 场外合计 − 情报费；四支各自扣一次总额，不按投注占比分摊。情报费从 0 调到 2,000，保底会等额下降。</p>' +
+        '<p><b>情报费是固定成本，不是按比例。</b>净盈亏 = 返还 − 场外合计 − 情报费；四支各自扣一次总额，不按投注占比分摊。情报费从 0 调到 1,250，保底会等额下降。</p>' +
         '<p><b>判定分两层：</b>第一层看四支是否全部 ≥ 0（稳赢）；不满足时，第二层看盈利概率与期望收益。期望为负的方案，即使胜率很高，长期重复也会亏，建议下一把再来。</p>' +
         '<p><b>S ≥ 1 时不要用等额分配。</b>此时按赔率倒数拉平返还，会让四支同时亏；应改按胜率选择投注组合，工具里的「胜率优先 / 期望最大」就是为此准备的。</p>' +
       '</div>'
